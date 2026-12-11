@@ -1,6 +1,7 @@
-name: Locus
+name: PinShift
 options:
-  bundleIdPrefix: com.chrismack
+  bundleIdPrefix: com.chojab0
+  developmentLanguage: ko
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "16.0"
@@ -11,17 +12,17 @@ options:
       file: true
 settings:
   base:
-    # Set your Apple Developer Team ID to build from source (see README).
+    # 소스에서 직접 빌드하려면 본인 Apple Developer Team ID를 넣으세요(README 참고).
     DEVELOPMENT_TEAM: ""
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
 targets:
-  Locus:
+  PinShift:
     type: application
     platform: iOS
     sources:
-      - path: Locus
+      - path: PinShift
         excludes:
           - "**/Info.plist"
       - path: AppIcon.icon
@@ -29,14 +30,17 @@ targets:
         buildPhase: none
       - path: Vendor/idevice/idevice.h
         buildPhase: none
+    # CI(xcodebuild -scheme)에서 쓸 공유 스킴
+    scheme:
+      gatherCoverageData: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chrismack.locus
-        PRODUCT_NAME: Locus
-        MARKETING_VERSION: "1.0.3"
-        CURRENT_PROJECT_VERSION: "4"
-        INFOPLIST_FILE: Locus/Resources/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Locus/Resources/Locus.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.chojab0.pinshift
+        PRODUCT_NAME: PinShift
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: PinShift/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PinShift/Resources/PinShift.entitlements
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

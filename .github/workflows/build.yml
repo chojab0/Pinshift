@@ -1,0 +1,107 @@
+name: Build PinShift
+
+# main 에 푸시하면 서명 없는 IPA 를 만들어 Actions 아티팩트로 올리고,
+# v1.0.0 같은 태그를 푸시하면 Releases 에 PinShift.ipa 로 게시한다.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-pinshift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: iOS IPA (unsigned)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show project schemes
+        run: xcodebuild -list -project PinShift.xcodeproj
+
+      - name: Build unsigned .app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project PinShift.xcodeproj \
+            -scheme PinShift \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            build
+
+      - name: Package as .ipa (Payload/PinShift.app)
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Release-iphoneos/PinShift.app"
+          test -d "$APP_PATH" || { echo "PinShift.app 이 없습니다"; ls -R build || true; exit 1; }
+          rm -rf artifacts
+          mkdir -p artifacts/Payload
+          cp -R "$APP_PATH" artifacts/Payload/
+          cd artifacts
+          zip -qry PinShift.ipa Payload
+          rm -rf Payload
+          ls -lh PinShift.ipa
+          unzip -l PinShift.ipa | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PinShift-ipa
+          path: artifacts/PinShift.ipa
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish to Releases (tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          read -r -d '' NOTES <<'EOF' || true
+          아이폰 위치 변경 앱 PinShift — 서명 없는 빌드입니다.
+          SideStore 에서 본인 Apple ID 로 서명해 설치하세요.
+
+          설치 순서
+          1. PinShift.ipa 를 내려받습니다.
+          2. SideStore 앱에서 + → 이 파일 선택 → 본인 인증서로 서명
+          3. 홈 화면의 PinShift 실행
+          4. App Store 에서 LocalDevVPN 설치·연결 (기본 IP 10.7.0.1)
+          5. PinShift 설정 → 이 아이폰에서 페어링 → 설정 앱의 개발자 모드에서 6자리 코드 확인
+          6. Wi-Fi 에서 핀을 놓고 이동 → 이후 셀룰러에서도 유지
+
+          MIT 라이선스. Locus(https://github.com/ChrisMack32/Locus) 기반.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "PinShift $TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" --title "PinShift $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" artifacts/PinShift.ipa --clobber
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'

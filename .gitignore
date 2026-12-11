@@ -1,9 +1,12 @@
+# Xcode / 빌드 산출물
 build/
-.DerivedData/
 DerivedData/
+.DerivedData/
 *.xcuserstate
 xcuserdata/
 .DS_Store
+# XcodeGen이 만들어 내는 프로젝트 파일 (저장소에는 두지 않음)
+PinShift.xcodeproj/
 Vendor/idevice-build/
 outputs/
 *.ipa

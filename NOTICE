@@ -1,0 +1,11 @@
+PinShift
+
+This project is a modified build of Locus (https://github.com/ChrisMack32/Locus),
+Copyright (c) 2026 Locus contributors, licensed under the MIT License.
+
+Changes made in this repository: application name and bundle identifier changed,
+user interface strings translated/localized into Korean, project/CI packaging
+adjusted. The idevice FFI in Vendor/idevice is used unmodified and remains under
+its original MIT license.
+
+Original MIT license text is reproduced in LICENSE.
