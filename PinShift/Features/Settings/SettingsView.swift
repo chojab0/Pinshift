@@ -93,11 +93,11 @@ struct SettingsView: View {
                 } header: {
                     Text("터널")
                 } footer: {
-                    Text("이동하기 전에 LocalDevVPN을 연결하세요. 기본 터널 IP는 10.7.0.1이에요. 첫 위치 변경은 Wi‑Fi에서 시작하면 그 뒤로는 셀룰러에서도 유지됩니다.")
+                    Text("이동하기 전에 LocalDevVPN을 연결하세요. 기본 터널 IP는 10.7.0.1이에요. 첫 위치 변경은 Wi‑Fi에서 시작하면 그 뒤로는 셀룰러에서도 유지돼요.")
                 }
 
                 Section("개인정보") {
-                    Text("모든 처리는 기기 안에서만 해요. 즐겨찾기와 최근 기록은 기기에만 저장되고, 분석 도구도 계정도 없으며 아무것도 전송하지 않습니다.")
+                    Text("모든 처리는 기기 안에서만 해요. 즐겨찾기와 최근 기록은 기기에만 저장되고, 분석 도구도 계정도 없으며 아무것도 보내지 않아요.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -205,7 +205,7 @@ struct PlacesView: View {
 
                 Section("최근") {
                     if session.recents.isEmpty {
-                        Text("이동한 곳이 여기에 쌓입니다.")
+                        Text("이동한 곳이 여기에 쌓여요.")
                             .foregroundStyle(.secondary)
                     }
                     ForEach(session.recents) { place in

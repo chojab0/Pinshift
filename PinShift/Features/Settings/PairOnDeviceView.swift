@@ -77,7 +77,7 @@ struct PairOnDeviceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("컴퓨터 필요 없음")
                 .font(.title2.weight(.bold))
-            Text("PinShift가 페어링 가능한 호스트를 알려요. 개발자 모드에서 연결하면 PinShift가 6자리 코드를 보여 줍니다.")
+            Text("PinShift가 페어링 가능한 호스트를 알려요. 개발자 모드에서 연결하면 PinShift가 6자리 코드를 보여 줘요.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -98,7 +98,7 @@ struct PairOnDeviceView: View {
             step(1, "페어링 시작을 누르고, 묻는 항목에서 로컬 네트워크와 위치를 허용하세요.")
             step(2, "알림도 허용하세요. 설정 화면 위로 코드가 배너로 떠요.")
             step(3, "설정 › 개인정보 보호 및 보안 › 개발자 모드 › Pair with PinShift → 페어링을 여세요.")
-            step(4, "먼저 잠금 해제 암호를 입력하세요. 다음 창에서 PinShift의 6자리 코드를 입력합니다.")
+            step(4, "먼저 잠금 해제 암호를 입력하세요. 다음 창에서 PinShift의 6자리 코드를 입력해요.")
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

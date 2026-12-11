@@ -327,7 +327,7 @@ struct SetupFlowView: View {
                         tipRow(systemImage: "arrow.down.app.fill", title: "설치", detail: "App Store에서 LocalDevVPN을 받으세요.")
                         tipRow(systemImage: "power.circle.fill", title: "연결", detail: "열어서 VPN을 켜세요. 기본 IP는 그대로 두면 됩니다.")
                     }
-                    tipRow(systemImage: "wifi", title: "첫 이동은 Wi‑Fi에서", detail: "첫 위치 변경은 Wi‑Fi에서 시작하세요. 그 뒤로는 셀룰러에서도 유지됩니다.")
+                    tipRow(systemImage: "wifi", title: "첫 이동은 Wi‑Fi에서", detail: "첫 위치 변경은 Wi‑Fi에서 시작하세요. 그 뒤로는 셀룰러에서도 유지돼요.")
                 }
                 .padding(18)
                 .pinShiftGlass(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
