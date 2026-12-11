@@ -71,7 +71,8 @@ jobs:
           zip -qry PinShift.ipa Payload
           rm -rf Payload
           ls -lh PinShift.ipa
-          unzip -l PinShift.ipa | head -5
+          unzip -l PinShift.ipa > /tmp/ipa-list.txt || true
+          head -5 /tmp/ipa-list.txt || true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -104,7 +105,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "PinShift $TAG" --notes "$NOTES"
           else
-            gh release create "$TAG" --title "PinShift $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create "$TAG" --title "PinShift $TAG" --notes "$NOTES"
           fi
           gh release upload "$TAG" artifacts/PinShift.ipa --clobber
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'
