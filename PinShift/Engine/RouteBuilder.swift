@@ -22,6 +22,15 @@ enum RouteBuilder {
         return sample(polyline: route.polyline, every: 12)
     }
 
+    /// 경로 탐색이 실패해도 이동할 수 있도록 두 점 사이를 일정 간격으로 나눈 직선 경로.
+    static func straightLine(
+        from start: CLLocationCoordinate2D,
+        to end: CLLocationCoordinate2D,
+        every meters: CLLocationDistance = 10
+    ) -> [CLLocationCoordinate2D] {
+        sample(coordinates: [start, end], every: meters)
+    }
+
     static func sample(polyline: MKPolyline, every meters: CLLocationDistance) -> [CLLocationCoordinate2D] {
         var coords = [CLLocationCoordinate2D](repeating: .init(), count: polyline.pointCount)
         polyline.getCoordinates(&coords, range: NSRange(location: 0, length: polyline.pointCount))

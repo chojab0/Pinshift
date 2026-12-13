@@ -94,6 +94,10 @@ struct MapHomeView: View {
                             }
                         }
                     }
+                    if session.activeRoute.count > 1 {
+                        MapPolyline(coordinates: session.activeRoute)
+                            .stroke(PinShiftTheme.accentSecondary, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                    }
                     if routeCoords.count > 1 {
                         MapPolyline(coordinates: routeCoords)
                             .stroke(PinShiftTheme.accent, lineWidth: 5)

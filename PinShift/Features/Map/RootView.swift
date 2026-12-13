@@ -164,7 +164,7 @@ struct BottomControlsView: View {
     private let trayShape = RoundedRectangle(cornerRadius: 28, style: .continuous)
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             if session.joystickActive {
                 JoystickPad { vector in
                     session.updateJoystick(vector: vector)
@@ -173,25 +173,7 @@ struct BottomControlsView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
 
-            HStack(spacing: 8) {
-                ForEach(TravelMode.allCases) { mode in
-                    let selected = session.travelMode == mode
-                    Button {
-                        session.travelMode = mode
-                    } label: {
-                        Image(systemName: mode.icon)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(selected ? .black : .primary)
-                            .frame(width: 44, height: 40)
-                            .background(
-                                Capsule().fill(selected ? PinShiftTheme.accent : Color.primary.opacity(0.08))
-                            )
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-                Spacer(minLength: 0)
-            }
+            travelModeBar
 
             HStack(spacing: 10) {
                 trayIcon("gearshape.fill") { showSettings = true }
@@ -212,47 +194,22 @@ struct BottomControlsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(session.joystickActive ? .black : .primary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 10)
                     .background(
                         Capsule().fill(session.joystickActive ? PinShiftTheme.accentSecondary : Color.primary.opacity(0.08))
                     )
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+            }
 
+            // 이동·목적지·정지는 항상 같은 줄에 둔다.
+            // 위치 변경 중이어도 정지 없이 ‘이동’만 누르면 바로 순간이동된다.
+            HStack(spacing: 8) {
+                moveButton
+                destinationButton
                 if session.isSpoofing {
-                    Button {
-                        session.stop(pairing: pairing)
-                    } label: {
-                        Text("정지")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(minWidth: 72)
-                            .padding(.vertical, 12)
-                            .padding(.horizontal, 8)
-                            .background(Capsule().fill(PinShiftTheme.danger))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Button {
-                        guard let pin = session.pin else {
-                            session.lastError = "먼저 지도를 탭해 핀을 놓아 주세요."
-                            return
-                        }
-                        session.teleport(to: pin, pairing: pairing)
-                    } label: {
-                        Text("이동")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.black)
-                            .frame(minWidth: 96)
-                            .padding(.vertical, 12)
-                            .padding(.horizontal, 10)
-                            .background(Capsule().fill(PinShiftTheme.accent))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(session.isBusy)
+                    stopButton
                 }
             }
         }
@@ -260,6 +217,98 @@ struct BottomControlsView: View {
         .pinShiftGlass(.regular, in: trayShape)
         // Whole tray absorbs taps so near-misses don't fall through to the map.
         .contentShape(trayShape)
+    }
+
+    /// 속도 모드 5종을 같은 폭으로 나눠 한 줄에 깔끔하게 배치한다.
+    private var travelModeBar: some View {
+        HStack(spacing: 6) {
+            ForEach(TravelMode.allCases) { mode in
+                let selected = session.travelMode == mode
+                Button {
+                    session.travelMode = mode
+                } label: {
+                    Image(systemName: mode.icon)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(selected ? .black : .primary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(
+                            Capsule().fill(selected ? PinShiftTheme.accent : Color.primary.opacity(0.08))
+                        )
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(mode.title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+    }
+
+    private var moveButton: some View {
+        Button {
+            guard let pin = session.pin else {
+                session.lastError = "먼저 지도를 탭해 핀을 놓아 주세요."
+                return
+            }
+            session.teleport(to: pin, pairing: pairing)
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "location.fill")
+                Text("이동")
+                    .lineLimit(1)
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Capsule().fill(PinShiftTheme.accent.opacity(session.pin == nil ? 0.45 : 1)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(session.isBusy)
+        .accessibilityHint("핀 위치로 바로 순간이동")
+    }
+
+    private var destinationButton: some View {
+        Button {
+            session.travelToPin(pairing: pairing)
+        } label: {
+            HStack(spacing: 5) {
+                if session.isPlanningRoute {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.black)
+                } else {
+                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                }
+                Text(session.isAutoMoving ? "이동 중" : "목적지")
+                    .lineLimit(1)
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Capsule().fill(PinShiftTheme.accentSecondary.opacity(session.pin == nil ? 0.45 : 1)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(session.isPlanningRoute)
+        .accessibilityHint("핀까지 선택한 속도로 자동 이동")
+    }
+
+    private var stopButton: some View {
+        Button {
+            session.stop(pairing: pairing)
+        } label: {
+            Text("정지")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 64)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(PinShiftTheme.danger))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func trayIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
